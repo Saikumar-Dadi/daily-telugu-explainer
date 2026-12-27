@@ -44,9 +44,11 @@ jobs:
       - name: Merge audio & Tanglish captions
         run: |
           python build_captions.py
-          ffmpeg -y -i raw_video.mp4 -i voice.mp3 -vf "ass=captions.ass" \
+          ffmpeg -y -i raw_video.mp4 -i voice.mp3 \
+            -map 0:v:0 -map 1:a:0 \
+            -vf "ass=captions.ass" \
             -c:v libx264 -c:a aac -shortest final_short.mp4
-
+          
       - name: Save final video
         uses: actions/upload-artifact@v4
         with:
