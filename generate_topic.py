@@ -1,9 +1,8 @@
 import json
 import os
-import google.generativeai as genai
+from google import genai
 
-genai.configure(api_key=os.environ["GEMINI_API_KEY"])
-model = genai.GenerativeModel("gemini-2.5-flash")
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
 used_file = "used_topics.json"
 used = json.load(open(used_file, encoding="utf-8")) if os.path.exists(used_file) else []
@@ -20,7 +19,11 @@ Return ONLY valid JSON with these exact keys:
 - "prop_type": one of ["bottle_lens", "balloon_hovercraft", "lemon_battery", "prism_light", "magnet_compass"]
 """
 
-response = model.generate_content(prompt)
+response = client.models.generate_content(
+    model="gemini-3.5-flash-lite",
+    contents=prompt,
+)
+
 raw = response.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
 data = json.loads(raw)
 
