@@ -1,8 +1,28 @@
 import json
+import subprocess
 
 data = json.load(open("today.json", encoding="utf-8"))
-timings = json.load(open("timings.json", encoding="utf-8"))
-tanglish_words = data["caption_tanglish"].split()
+tanglish_words = data.get("caption_tanglish", "").split()
+
+try:
+    timings = json.load(open("timings.json", encoding="utf-8"))
+except Exception:
+    timings = []
+
+def get_audio_duration(path="voice.mp3"):
+    out = subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", path
+    ]).decode().strip()
+    return float(out)
+
+if not timings and tanglish_words:
+    total_dur = get_audio_duration("voice.mp3")
+    per_word = total_dur / len(tanglish_words)
+    timings = [
+        {"start": i * per_word, "duration": per_word}
+        for i in range(len(tanglish_words))
+    ]
 
 count = min(len(tanglish_words), len(timings))
 
@@ -45,4 +65,4 @@ for i in range(0, count, chunk_size):
 with open("captions.ass", "w", encoding="utf-8") as f:
     f.write(header + "\n".join(events))
 
-print("captions.ass generated successfully.")
+print(f"captions.ass generated with {len(events)} events.")
